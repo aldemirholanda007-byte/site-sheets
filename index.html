@@ -1,0 +1,1536 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>FreiSa Hostel - hospitalidade que conecta pessoas.</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.6; color: #333; }
+    
+    /* HERO */
+    .hero { height: 100vh; position: relative; display: flex; align-items: center; justify-content: center; text-align: center; color: white; overflow: hidden; }
+    .hero-carousel { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; overflow: hidden; }
+    .hero-carousel-slides { display: flex; width: 100%; height: 100%; transition: transform 1s ease-in-out; }
+    .hero-carousel-slide { min-width: 100%; height: 100%; background-size: cover; background-position: center; position: relative; }
+    .hero-carousel-slide::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); }
+    .hero-btn { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(0,0,0,0.35); color: white; border: none; padding: 12px 18px; cursor: pointer; font-size: 2rem; transition: background 0.3s; z-index: 2; border-radius: 8px; }
+    .hero-btn:hover { background: rgba(0,0,0,0.6); }
+    .hero-btn.prev { left: 20px; } 
+    .hero-btn.next { right: 20px; }
+    .hero-indicators { position: absolute; bottom: 28px; left: 50%; transform: translateX(-50%); display: flex; gap: 10px; z-index: 2; }
+    .hero-indicators .indicator { width: 12px; height: 12px; border-radius: 50%; background: rgba(255,255,255,0.45); cursor: pointer; transition: background 0.3s; }
+    .hero-indicators .indicator.active { background: white; box-shadow: 0 0 6px rgba(0,0,0,0.25); }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    .hero-content { position: relative; z-index: 1; animation: fadeIn 1.5s ease-in; padding: 0 20px; }
+    .hero-content h1 { font-size: 3.5rem; font-weight: 300; margin-bottom: 20px; }
+    .hero-content p { font-size: 1.3rem; margin-bottom: 40px; max-width: 800px; margin-left: auto; margin-right: auto; }
+    
+    /* BUTTONS */
+    .btn { display: inline-block; padding: 15px 40px; background: #27ae60; color: white; text-decoration: none; border-radius: 50px; font-size: 1.1rem; transition: all 0.3s; border: none; cursor: pointer; }
+    .btn:hover { background: #1e8449; transform: translateY(-3px); box-shadow: 0 10px 20px rgba(0,0,0,0.2); }
+    .btn-blue { background: #3498db; } 
+    .btn-blue:hover { background: #2980b9; }
+    .btn-white { background: white; color: #27ae60; } 
+    .btn-white:hover { background: #f0f0f0; }
+
+    /* SECTIONS */
+    section { padding: 80px 20px; }
+    .container { max-width: 1200px; margin: 0 auto; }
+    .section-title { text-align: center; font-size: 2.5rem; font-weight: 300; margin-bottom: 15px; }
+    .section-subtitle { text-align: center; font-size: 1.2rem; color: #666; margin-bottom: 60px; max-width: 800px; margin-left: auto; margin-right: auto; }
+
+    /* HOUSE CARD */
+    .house-card { background: white; border-radius: 15px; overflow: hidden; box-shadow: 0 5px 20px rgba(0,0,0,0.1); margin-bottom: 60px; }
+    .house-name { font-size: 2rem; font-weight: 300; padding: 30px; background: #f8f9fa; border-bottom: 1px solid #e0e0e0; }
+
+    /* CAROUSEL */
+    .carousel { position: relative; height: 500px; overflow: hidden; cursor: pointer; }
+    .carousel-slides { display: flex; height: 100%; transition: transform 0.5s ease; }
+    .carousel-slide { min-width: 100%; height: 100%; background-size: cover; background-repeat: no-repeat; background-position: center; background-color: #f0f0f0; }
+    .carousel-btn { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(0,0,0,0.5); color: white; border: none; padding: 15px 20px; cursor: pointer; font-size: 1.5rem; transition: background 0.3s; z-index: 3; }
+    .carousel-btn:hover { background: rgba(0,0,0,0.8); }
+    .carousel-btn.prev { left: 10px; } 
+    .carousel-btn.next { right: 10px; }
+    .carousel-indicators { position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); display: flex; gap: 10px; z-index: 3; }
+    .indicator { width: 12px; height: 12px; border-radius: 50%; background: rgba(255,255,255,0.5); cursor: pointer; transition: background 0.3s; }
+    .indicator.active { background: white; }
+
+    /* LIGHTBOX */
+    .lightbox { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); z-index: 9999; align-items: center; justify-content: center; }
+    .lightbox.active { display: flex; }
+    .lightbox-content { position: relative; max-width: 90%; max-height: 90%; display: flex; align-items: center; justify-content: center; }
+    .lightbox-image { max-width: 100%; max-height: 90vh; object-fit: contain; }
+    .lightbox-close { position: absolute; top: 20px; right: 40px; font-size: 3rem; color: white; cursor: pointer; z-index: 10000; background: none; border: none; transition: transform 0.3s; }
+    .lightbox-close:hover { transform: scale(1.2); }
+    .lightbox-btn { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(255,255,255,0.2); color: white; border: none; padding: 20px 25px; cursor: pointer; font-size: 2rem; transition: background 0.3s; z-index: 10000; }
+    .lightbox-btn:hover { background: rgba(255,255,255,0.4); }
+    .lightbox-btn.prev { left: 20px; } 
+    .lightbox-btn.next { right: 20px; }
+
+    /* HOUSE INFO */
+    .house-info { padding: 30px; }
+    .house-location { font-size: 1.1rem; margin-bottom: 5px; }
+    .house-specs { color: #666; margin-bottom: 20px; }
+    .divider { height: 1px; background: #e0e0e0; margin: 30px 0; }
+
+    /* HIGHLIGHTS */
+    .highlights { display: grid; gap: 20px; }
+    .highlight-item { display: flex; gap: 15px; }
+    .highlight-icon { font-size: 1.5rem; }
+    .highlight-text h3 { font-weight: 500; margin-bottom: 5px; }
+    .highlight-text p { color: #666; font-size: 0.95rem; }
+
+    .about-space h3 { font-size: 1.3rem; margin-bottom: 15px; }
+    .about-preview { color: #666; margin-bottom: 15px; white-space: pre-line; }
+    .show-more-btn { background: none; border: none; color: #27ae60; text-decoration: underline; cursor: pointer; font-size: 1rem; font-weight: 500; }
+    .cta-btn-wrapper { text-align: center; margin-top: 30px; }
+
+    /* BENEFITS */
+    .benefits-section { background: #f8f9fa; }
+    .benefits-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 30px; }
+    .benefit-card { background: white; padding: 30px; border-radius: 10px; text-align: center; transition: all 0.3s; box-shadow: 0 3px 10px rgba(0,0,0,0.1); }
+    .benefit-card:hover { transform: translateY(-5px); background: #e8f5e9; }
+    .benefit-icon { font-size: 3rem; margin-bottom: 15px; }
+
+    /* EXPERIENCES */
+    .experiences-section { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; }
+    .experiences-section .section-subtitle { color: rgba(255,255,255,0.95); font-weight: 500; }
+    .experiences-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; }
+    .experience-card { background: rgba(255,255,255,0.1); backdrop-filter: blur(10px); padding: 30px; border-radius: 10px; transition: all 0.3s; }
+    .experience-card:hover { background: rgba(255,255,255,0.2); transform: translateY(-5px); }
+    .experience-icon { font-size: 3rem; margin-bottom: 15px; }
+
+    /* LOCATION */
+    .location-section { background: #f8f9fa; }
+    .location-text { max-width: 900px; margin: 0 auto; font-size: 1.05rem; line-height: 1.8; white-space: pre-line; }
+
+    /* FAQ */
+    .faq-item { background: white; margin-bottom: 15px; border-radius: 10px; overflow: hidden; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+    .faq-question { padding: 20px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; font-weight: 500; font-size: 1.1rem; transition: background 0.3s; }
+    .faq-question:hover { background: #f8f9fa; }
+    .faq-icon { font-size: 1.5rem; transition: transform 0.3s; }
+    .faq-answer { max-height: 0; overflow: hidden; transition: max-height 0.3s ease; }
+    .faq-answer-content { padding: 0 20px 20px; color: #666; line-height: 1.8; }
+    .faq-item.active .faq-answer { max-height: 1000px; }
+    .faq-item.active .faq-icon { transform: rotate(45deg); }
+
+    /* CTA RESERVATION SECTION */
+    .cta-section {
+      background: linear-gradient(135deg, #fa6866 0%, #fd8365 100%);
+      min-height: 95vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px;
+    }
+    
+    .cta-section .container {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: stretch;
+      gap: 36px;
+      min-height: 65vh;
+      width: 100%;
+      max-width: 1200px;
+    }
+    
+    .reserve-card {
+      flex: 1 1 320px;
+      max-width: 420px;
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(10px);
+      border-radius: 24px;
+      padding: 32px 28px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    }
+    
+    .reserva-card-titulo {
+      font-size: 2rem;
+      font-weight: 500;
+      text-align: center;
+      color: white;
+      margin-bottom: 26px;
+    }
+    
+    .reserva-card-chamada {
+      font-size: 1.18rem;
+      color: #fff !important;
+      font-weight: 500;
+    }
+    
+    .reserve-row {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      margin-bottom: 15px;
+    }
+    
+    .reserva-label {
+      color: #fff;
+      font-weight: 600;
+      letter-spacing: 1.07px;
+      font-size: 1.09rem;
+      margin-bottom: 3px;
+      display: block;
+    }
+    
+    .reserva-input {
+      width: 100%;
+      margin-top: 7px;
+      background: #ededed;
+      border: none;
+      height: 54px;
+      border-radius: 10px;
+      font-size: 1.13rem;
+      padding-left: 20px;
+      color: #555;
+      outline: none;
+      cursor: pointer;
+    }
+    
+    .extra-options {
+      margin: 20px 0;
+      padding: 20px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+    }
+    
+    .extra-option {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    
+    .extra-option:last-child {
+      border-bottom: none;
+    }
+    
+    .option-label {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      flex: 1;
+    }
+    
+    .option-text {
+      color: white;
+      font-size: 1.05rem;
+      font-weight: 500;
+    }
+    
+    .option-price {
+      color: #fff;
+      font-size: 0.95rem;
+      font-weight: 600;
+      background: rgba(250, 104, 102, 0.3);
+      padding: 4px 10px;
+      border-radius: 20px;
+    }
+    
+    .toggle-switch {
+      position: relative;
+      width: 56px;
+      height: 28px;
+      flex-shrink: 0;
+    }
+    
+    .toggle-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    
+    .toggle-slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: rgba(255, 255, 255, 0.3);
+      transition: 0.3s;
+      border-radius: 34px;
+    }
+    
+    .toggle-slider:before {
+      position: absolute;
+      content: "";
+      height: 20px;
+      width: 20px;
+      left: 4px;
+      bottom: 4px;
+      background-color: white;
+      transition: 0.3s;
+      border-radius: 50%;
+    }
+    
+    .toggle-switch input:checked + .toggle-slider {
+      background-color: #2ecc71;
+    }
+    
+    .toggle-switch input:checked + .toggle-slider:before {
+      transform: translateX(28px);
+    }
+    
+    .price-summary {
+      margin: 20px 0;
+      padding: 16px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      color: white;
+    }
+    
+    .price-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      font-size: 1.02rem;
+    }
+    
+    .price-row.total {
+      border-top: 2px solid rgba(255, 255, 255, 0.3);
+      margin-top: 8px;
+      padding-top: 12px;
+      font-weight: 700;
+      font-size: 1.2rem;
+    }
+    
+    .reserve-actions {
+      width: 100%;
+      margin-top: 30px;
+      display: flex;
+      justify-content: center;
+    }
+    
+    .reserve-actions button {
+      width: 100%;
+      background: #fa6866;
+      color: white;
+      font-size: 1.24rem;
+      font-weight: 500;
+      padding: 19px 0;
+      border: none;
+      border-radius: 33px;
+      box-shadow: 0 10px 26px rgba(250, 104, 102, 0.13);
+      transition: all 0.3s;
+      cursor: pointer;
+    }
+    
+    .reserve-actions button:hover {
+      background: #e85856;
+      box-shadow: 0 12px 30px rgba(250, 104, 102, 0.2);
+      transform: translateY(-2px);
+    }
+    
+    .reserve-error {
+      text-align: center;
+      margin-top: 8px;
+      font-size: 1rem;
+      color: #FF5050;
+    }
+    
+    .reserva-secundario {
+      text-align: center;
+      margin-top: 29px;
+      font-size: 1.04rem;
+      color: #fff;
+      font-weight: 500;
+    }
+    
+    /* MODAL */
+     .modal {
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.6);
+      animation: fadeIn 0.3s;
+    }
+    .modal.active {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-content {
+  background: white;
+  border-radius: 20px;
+  padding: 28px;
+  max-width: 400px;
+  width: 90%;
+  position: relative;
+  animation: slideUp 0.3s;
+  margin: 50px auto;
+  max-height: 80vh;
+  overflow-y: auto;
+    }
+    .modal-close {
+      position: absolute;
+      top: 12px;
+      right: 16px;
+      background: none;
+      border: none;
+      font-size: 2rem;
+      color: #ba1818;
+      cursor: pointer;
+      line-height: 1;
+    }
+    #calendarGrid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 2px;
+      font-size: 1.07rem;
+    }
+    .calendar-weekday {
+      text-align: center;
+      padding: 8px;
+      font-weight: 600;
+      color: #ba1818;
+      font-size: 0.9rem;
+    }
+    .calendar-day {
+      aspect-ratio: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-weight: 500;
+    }
+    .calendar-day.outside {
+      cursor: default;
+    }
+    .calendar-day.available {
+      background: #2ecc71;
+      color: #fff;
+    }
+    .calendar-day.available:hover {
+      background: #27ae60;
+      transform: scale(1.05);
+    }
+    .calendar-day.available.selected {
+      background: #27ae60;
+      box-shadow: 0 0 0 3px rgba(46, 204, 113, 0.3);
+    }
+    .calendar-day.reserved {
+      background: #e74c3c;
+      color: #fff;
+      cursor: not-allowed;
+      opacity: 0.9;
+    }
+    .calendar-day.today {
+      font-weight: 700;
+      box-shadow: inset 0 0 0 2px rgba(186, 24, 24, 0.5);
+    }
+    
+    @keyframes slideUp {
+      from { transform: translateY(50px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    
+    .modal-text { 
+      white-space: pre-line; 
+      line-height: 1.8; 
+      color: #333; 
+    }
+
+    /* FOOTER */
+    footer { background: #2c3e50; color: white; padding: 60px 20px 30px; text-align: center; }
+    .footer-logo { font-size: 2rem; color: #27ae60; font-weight: 300; margin-bottom: 15px; }
+    .footer-description { color: #bdc3c7; margin-bottom: 30px; }
+    .footer-links { margin-bottom: 30px; } 
+    .footer-links h4 { color: #27ae60; margin-bottom: 10px; }
+
+    @media (max-width: 880px) {
+      .cta-section .container { flex-direction: column !important; gap: 18px !important; }
+      .reserve-card { max-width: 97vw !important; }
+    }
+
+    @media (max-width: 768px) {
+      .hero-content h1 { font-size: 2rem; }
+      .hero-content p { font-size: 1rem; }
+      section { padding: 50px 15px; }
+      .section-title { font-size: 2rem; }
+      .carousel { height: 300px; }
+      .modal-content { margin: 20px; padding: 30px 20px; }
+      .hero-btn { display: none; }
+      
+      /* CORREÇÃO 1: Layout vertical dos botões do Hero em mobile */
+      .hero-buttons {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        align-items: center;
+      }
+      
+      .hero-buttons .btn {
+        width: 100%;
+        max-width: 300px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-carousel">
+      <div class="hero-carousel-slides" id="heroSlides">
+        <div class="hero-carousel-slide" style="background-image: url('https://i.imgur.com/JXIOXmJ.jpeg');"></div>
+        <div class="hero-carousel-slide" style="background-image: url('https://i.imgur.com/sjw1dGZ.jpeg');"></div>
+        <div class="hero-carousel-slide" style="background-image: url('https://i.imgur.com/ftDKRIH.jpeg');"></div>
+        <div class="hero-carousel-slide" style="background-image: url('https://i.imgur.com/YDrxJUS.jpeg');"></div>
+      </div>
+
+      <button class="hero-btn prev" id="heroPrev" aria-label="Anterior">‹</button>
+      <button class="hero-btn next" id="heroNext" aria-label="Próximo">›</button>
+
+      <div class="hero-indicators" id="heroIndicators"></div>
+    </div>
+
+    <div class="hero-content">
+      <h1>FreiSa Hostel</h1>
+      <p>Hospitalidade Que Conecta Pessoas.</p>
+      <div class="hero-buttons">
+  <a href="#contato" class="btn" id="btn-reserve-scroll">Reserve Aqui</a>
+  <a href="#casas" class="btn btn-white" id="btn-casas-scroll">Conheça Nossas Instalações</a>
+</div>
+  </section>
+
+  <!-- POUSADAS -->
+  <section id="casas">
+    <div class="container">
+      <h2 class="section-title">Nossos quartos</h2>
+      <p class="section-subtitle">Escolha o Hostel perfeito para sua experiência inesquecível!</p>
+
+      <!-- POUSADA 1 -->
+      <div class="house-card">
+        <div class="house-name">Quarto Feminino FreiSa 4</div>
+
+        <div class="carousel" id="carousel1" onclick="openLightbox(1)">
+          <div class="carousel-slides" id="slides1">
+            <div class="carousel-slide" style="background-image: url('https://i.imgur.com/5RmzKKS.jpeg');"></div>
+            <div class="carousel-slide" style="background-image: url('https://i.imgur.com/32uJWkj.jpeg');"></div>
+            <div class="carousel-slide" style="background-image: url('https://i.imgur.com/Pyt9BLd.jpeg');"></div>
+            <div class="carousel-slide" style="background-image: url('https://i.imgur.com/QoRrocG.jpeg');"></div>
+          </div>
+          <button class="carousel-btn prev" onclick="event.stopPropagation(); moveSlide(1, -1)">‹</button>
+          <button class="carousel-btn next" onclick="event.stopPropagation(); moveSlide(1, 1)">›</button>
+          <div class="carousel-indicators" id="indicators1"></div>
+        </div>
+
+        <div class="house-info">
+          <p class="house-location">Quarto em Rio de Janeiro, Brasil</p>
+          <p class="house-specs">14 camas · 4 banheiros compartilhados</p>
+
+          <div class="divider"></div>
+
+          <div class="highlights">
+            <div class="highlight-item"><div class="highlight-icon">🚿</div><div class="highlight-text"><h3>Banheiro compartilhado</h3><p>Banheiro de uso coletivo, sempre limpo e organizado, disponível para todos os hóspedes.</p></div></div>
+            <div class="highlight-item"><div class="highlight-icon">🛋️</div><div class="highlight-text"><h3>Áreas compartilhadas</h3><p>Espaços compartilhados, com área para circulação e convivência.</p></div></div>
+            <div class="highlight-item"><div class="highlight-icon">🛏️</div><div class="highlight-text"><h3>Quarto compartilhado</h3><p>Dormitórios coletivos, confortáveis e seguros, ideais para quem busca economia e convivência.</p></div></div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="about-space">
+            <h3>🏡 Sobre este espaço</h3>
+            <p class="about-preview">Simplicidade, conforto e localização estratégica definem esta hospedagem pensada para quem quer relaxar e aproveitar a cidade com tranquilidade. Um espaço acolhedor, funcional e bem equipado para você se sentir em casa desde o primeiro momento...</p>
+            <button class="show-more-btn" onclick="openModal('modal2')">Mostrar mais</button>
+          </div>
+
+          <div class="cta-btn-wrapper">
+            <a href="#contato" class="btn btn-blue scroll-to-reservation">Conferir disponibilidade</a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- BENEFÍCIOS -->
+  <section class="benefits-section">
+    <div class="container">
+      <h2 class="section-title">Por Que Escolher o FreiSa Hostel?</h2>
+      <p class="section-subtitle">Cada detalhe foi pensado para proporcionar uma experiência única e memorável</p>
+
+      <div class="benefits-grid">
+        <div class="benefit-card"><div class="benefit-icon">📍</div><h3>Localização estratégica em Copacabana</h3><p>A poucos minutos a pé da Praia de Copacabana e com fácil acesso aos principais pontos turísticos do Rio em até 30 minutos</p></div>
+        <div class="benefit-card"><div class="benefit-icon">💰</div><h3>Excelente custo-benefício</h3><p>Hospedagem acessível com estrutura completa: ar-condicionado, Wi-Fi, TV e lockers individuais – conforto sem pesar no bolso</p></div>
+        <div class="benefit-card"><div class="benefit-icon">🔒</div><h3>Conforto e segurança para sua estadia</h3><p>Quartos equipados com lockers individuais com chave, ambiente organizado e itens básicos de segurança para você se hospedar com tranquilidade</p></div>
+        <div class="benefit-card"><div class="benefit-icon">🤝</div><h3>Ambiente social e acolhedor</h3><p>Espaços compartilhados que facilitam a interação entre viajantes, trocas culturais e novas amizades</p></div>
+        <div class="benefit-card"><div class="benefit-icon">🍳</div><h3>Estrutura prática para o viajante</h3><p>Cozinha compartilhada disponível para preparar suas próprias refeições e economizar durante a estadia</p></div>
+        <div class="benefit-card"><div class="benefit-icon">🌳</div><h3>Experiência carioca autêntica</h3><p>Imersão no clima do Rio, cercado por bares, restaurantes e a energia única de Copacabana</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- EXPERIÊNCIAS -->
+  <section class="experiences-section">
+    <div class="container">
+      <h2 class="section-title">Experiências Inesquecíveis</h2>
+      <p class="section-subtitle">Viva momentos que ficarão gravados na memória para sempre</p>
+      <div class="experiences-grid">
+        <div class="experience-card"><div class="experience-icon">🌊</div><h3>Acordar e ir a pé para a Praia de Copacabana</h3><p>Começar o dia com uma caminhada curta até uma das praias mais famosas do mundo, sem depender de transporte, horários ou gastos extras...</p></div>
+        <div class="experience-card"><div class="experience-icon">🌍</div><h3>Conectar-se com viajantes do mundo todo</h3><p>Compartilhar histórias, dicas e experiências com pessoas de diferentes países e culturas, criando conexões que vão muito além da hospedagem!</p></div>
+        <div class="experience-card"><div class="experience-icon">🍳</div><h3>Economizar enquanto vive como um local</h3><p>Usar a cozinha compartilhada para preparar refeições, trocar receitas e aprender a viver o Rio de forma prática e econômica...</p></div>
+        <div class="experience-card"><div class="experience-icon">🌙</div><h3>Explorar o Rio e voltar para um espaço acolhedor</h3><p>Depois de um dia intenso conhecendo a cidade, retornar para um ambiente confortável, climatizado e seguro para descansar e recarregar as energias.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LOCALIZAÇÃO -->
+  <section class="location-section">
+    <div class="container">
+      <h2 class="section-title">Localização</h2>
+      <p class="section-subtitle">📍 Localização privilegiada em Copacabana</p>
+      <div class="location-text">O FreiSa Hostel está localizado em Copacabana, um dos bairros mais conhecidos, seguros e bem conectados do Rio de Janeiro. A região oferece infraestrutura completa para o viajante, combinando mobilidade, lazer, serviços e acesso rápido aos principais pontos turísticos da cidade.
+
+A poucos minutos de caminhada, você encontra a Praia de Copacabana, ideal para banho de mar, caminhadas, esportes ao ar livre e para vivenciar o verdadeiro clima carioca desde cedo.
+
+🚇 Mobilidade fácil pela cidade
+
+O hostel está próximo a estações de metrô e pontos de ônibus, o que permite chegar com rapidez a diversas regiões do Rio, sem necessidade de carro ou longos deslocamentos.
+
+🗺️ Principais pontos-chave da cidade (acesso rápido)
+
+Copacabana e Leme – acesso a pé
+
+Ipanema e Arpoador – poucos minutos de metrô ou ônibus
+
+Botafogo – bares, restaurantes e vista para o Pão de Açúcar
+
+Centro do Rio / Lapa / Santa Teresa – acesso direto de metrô
+
+Cristo Redentor – fácil acesso via transporte público
+
+Pão de Açúcar – deslocamento rápido desde Copacabana
+
+Maracanã – conexão simples por metrô
+
+Rodoviária Novo Rio – acesso prático por metrô + ônibus
+
+Aeroporto Santos Dumont – rápido acesso
+
+Aeroporto Internacional (GIG) – conexão direta via transporte público ou aplicativo
+
+🛍️ Tudo ao redor
+
+Nos arredores do FreiSa Hostel, você encontra:
+
+Supermercados, farmácias e padarias
+
+Restaurantes, bares e cafés
+
+Lojas, bancos e serviços essenciais
+
+Vida noturna ativa e opções culturais</div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq">
+    <div class="container">
+      <h2 class="section-title">Perguntas Frequentes</h2>
+      <p class="section-subtitle">Tire suas dúvidas antes de fazer sua reserva</p>
+
+      <div class="faq-item"><div class="faq-question" onclick="toggleFaq(this)"><span>🌊 O FreiSa Hostel fica perto da praia?</span><span class="faq-icon">+</span></div><div class="faq-answer"><div class="faq-answer-content">Sim. O hostel está a poucos minutos de caminhada da Praia de Copacabana.</div></div></div>
+
+      <div class="faq-item"><div class="faq-question" onclick="toggleFaq(this)"><span>🛏️ Os quartos são compartilhados?</span><span class="faq-icon">+</span></div><div class="faq-answer"><div class="faq-answer-content">Sim. Oferecemos quartos compartilhados, ideais para quem busca economia, conforto e convivência.</div></div></div>
+
+      <div class="faq-item"><div class="faq-question" onclick="toggleFaq(this)"><span>❄️ Os quartos possuem ar-condicionado?</span><span class="faq-icon">+</span></div><div class="faq-answer"><div class="faq-answer-content">Sim. Todos os quartos compartilhados contam com ar-condicionado.</div></div></div>
+
+      <div class="faq-item"><div class="faq-question" onclick="toggleFaq(this)"><span>📶 Há Wi-Fi disponível?</span><span class="faq-icon">+</span></div><div class="faq-answer"><div class="faq-answer-content">Sim. O Wi-Fi é gratuito e está disponível em toda a hospedagem.</div></div></div>
+
+      <div class="faq-item"><div class="faq-question" onclick="toggleFaq(this)"><span>🧳 Posso guardar minha bagagem após o check-out?</span><span class="faq-icon">+</span></div><div class="faq-answer"><div class="faq-answer-content">Sim. Oferecemos guarda de bagagem após o check-out e check-in antecipado, mediante consulta de valores.</div></div></div>
+
+      <div class="faq-item"><div class="faq-question" onclick="toggleFaq(this)"><span>🍳 O hostel possui cozinha?</span><span class="faq-icon">+</span></div><div class="faq-answer"><div class="faq-answer-content">Sim. Os hóspedes podem utilizar a cozinha compartilhada para preparar suas próprias refeições.</div></div></div>
+
+      <div class="faq-item"><div class="faq-question" onclick="toggleFaq(this)"><span>📍 O FreiSa Hostel é bem localizado para conhecer o Rio?</span><span class="faq-icon">+</span></div><div class="faq-answer"><div class="faq-answer-content">Sim. A localização em Copacabana permite fácil acesso aos principais pontos turísticos da cidade em até 30 minutos.</div></div></div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+<section class="cta-section" id="contato">
+  <div class="container">
+    <!-- Nice Place 149 -->
+    <div class="reserve-card">
+      <h3 class="reserva-card-titulo">
+        Nice Place 149<br>
+        <span class="reserva-card-chamada">Verificar disponibilidade</span>
+      </h3>
+      <div class="reserve-row">
+        <label class="reserva-label" for="checkin-jb">
+          CHECK-IN
+          <input type="text" id="checkin-jb" class="reserva-input" readonly placeholder="Selecione a data" />
+        </label>
+        <label class="reserva-label" for="checkout-jb">
+          CHECKOUT
+          <input type="text" id="checkout-jb" class="reserva-input" readonly placeholder="Selecione a data" />
+        </label>
+      </div>
+      <div class="reserve-row">
+        <label class="reserva-label" for="guests-jb">
+          HÓSPEDES
+          <select id="guests-jb" class="reserva-input">
+            <option value="1">1 hóspede</option>
+            <option value="2">2 hóspedes</option>
+            <option value="3">3 hóspedes</option>
+            <option value="4">4 hóspedes</option>
+          </select>
+        </label>
+      </div>
+      <div class="extra-options">
+        <div class="extra-option">
+          <label class="option-label" for="early-checkin-jb">
+            <span class="option-text">Check-in antecipado</span>
+            <span class="option-price" id="early-price-jb">+ R$ 30,00</span>
+          </label>
+          <label class="toggle-switch">
+            <input type="checkbox" id="early-checkin-jb">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div class="extra-option">
+          <label class="option-label" for="late-checkout-jb">
+            <span class="option-text">Check-out estendido</span>
+            <span class="option-price" id="late-price-jb">+ R$ 30,00</span>
+          </label>
+          <label class="toggle-switch">
+            <input type="checkbox" id="late-checkout-jb">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+      </div>
+      <div class="price-summary" id="price-summary-jb">
+        <div class="price-row">
+          <span>Valor base da hospedagem</span>
+          <span id="base-price-jb">R$ 0,00</span>
+        </div>
+        <div class="price-row" id="extras-row-jb" style="display: none;">
+          <span>Opções extras</span>
+          <span id="extras-price-jb">R$ 0,00</span>
+        </div>
+        <div class="price-row total">
+          <span>Total</span>
+          <span id="total-price-jb">R$ 0,00</span>
+        </div>
+      </div>
+      <div class="reserve-actions">
+        <button id="checkAvailabilityBtn-jb" type="button">Conferir disponibilidade</button>
+      </div>
+      <div class="reserve-error" id="reserveError-jb"></div>
+      <p class="reserva-secundario">Após conferir disponibilidade, você poderá enviar a solicitação pelo WhatsApp mencionando a Nice Place 149.</p>
+    </div>
+    <!-- Quarto Feminino FreiSa -->
+    <div class="reserve-card">
+      <h3 class="reserva-card-titulo">
+        Quarto Feminino FreiSa<br>
+        <span class="reserva-card-chamada">Verificar disponibilidade</span>
+      </h3>
+      <div class="reserve-row">
+        <label class="reserva-label" for="checkin-ar">
+          CHECK-IN
+          <input type="text" id="checkin-ar" class="reserva-input" readonly placeholder="Selecione a data" />
+        </label>
+        <label class="reserva-label" for="checkout-ar">
+          CHECKOUT
+          <input type="text" id="checkout-ar" class="reserva-input" readonly placeholder="Selecione a data" />
+        </label>
+      </div>
+      <div class="reserve-row">
+        <label class="reserva-label" for="guests-ar">
+          HÓSPEDES
+          <select id="guests-ar" class="reserva-input">
+            <option value="1">1 hóspede</option>
+            <option value="2">2 hóspedes</option>
+            <option value="3">3 hóspedes</option>
+            <option value="4">4 hóspedes</option>
+            <option value="5">5 hóspedes</option>
+            <option value="6">6 hóspedes</option>
+          </select>
+        </label>
+      </div>
+      <div class="extra-options">
+        <div class="extra-option">
+          <label class="option-label" for="early-checkin-ar">
+            <span class="option-text">Check-in antecipado</span>
+            <span class="option-price" id="early-price-ar">+ R$ 30,00</span>
+          </label>
+          <label class="toggle-switch">
+            <input type="checkbox" id="early-checkin-ar">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div class="extra-option">
+          <label class="option-label" for="late-checkout-ar">
+            <span class="option-text">Check-out estendido</span>
+            <span class="option-price" id="late-price-ar">+ R$ 30,00</span>
+          </label>
+          <label class="toggle-switch">
+            <input type="checkbox" id="late-checkout-ar">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+      </div>
+      <div class="price-summary" id="price-summary-ar">
+        <div class="price-row">
+          <span>Valor base da hospedagem</span>
+          <span id="base-price-ar">R$ 0,00</span>
+        </div>
+        <div class="price-row" id="extras-row-ar" style="display: none;">
+          <span>Opções extras</span>
+          <span id="extras-price-ar">R$ 0,00</span>
+        </div>
+        <div class="price-row total">
+          <span>Total</span>
+          <span id="total-price-ar">R$ 0,00</span>
+        </div>
+      </div>
+      <div class="reserve-actions">
+        <button id="checkAvailabilityBtn-ar" type="button">Conferir disponibilidade</button>
+      </div>
+      <div class="reserve-error" id="reserveError-ar"></div>
+      <p class="reserva-secundario">Após conferir disponibilidade, você poderá enviar a solicitação pelo WhatsApp mencionando o Quarto Feminino FreiSa.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Modal Calendário -->
+<div id="customCalendarModal" class="modal">
+  <div class="modal-content">
+    <button class="modal-close" onclick="closeCustomCalendar()">×</button>
+    <div style="padding-bottom: 12px;">
+      <div id="calendarTitle" style="font-size: 1.23rem; font-weight: 600; margin-bottom: 8px; color: #ba1818;">Selecione a data</div>
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;">
+        <button id="calendarPrevMonth" style="background: none; border: none; color: #ba1818; font-size: 2rem; cursor: pointer;">‹</button>
+        <div id="calendarMonthText" style="font-size: 1.14rem; font-weight: 500; color: #ba1818;"></div>
+        <button id="calendarNextMonth" style="background: none; border: none; color: #ba1818; font-size: 2rem; cursor: pointer;">›</button>
+      </div>
+    </div>
+    <div id="calendarGrid"></div>
+    <div style="font-size: 0.81rem; color: #fa6866; text-align: center; margin-top: 16px;">
+      Dias reservados não podem ser selecionados.
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================
+// CONFIGURAÇÃO: GOOGLE SHEETS
+// ============================================
+// INSTRUÇÃO PARA O CLIENTE: Cole aqui o ID da sua planilha do Google Sheets
+// Exemplo: Se a URL da planilha for: https://docs.google.com/spreadsheets/d/1ABC123XYZ/edit
+// O SHEET_ID é: 1ABC123XYZ
+const GOOGLE_SHEET_ID = '16Abr2MPx9HqWFgTGOM22e5yovjkjjINAsv7eLajpY8c';
+const GOOGLE_SHEET_URL = `https://docs.google.com/spreadsheets/d/${GOOGLE_SHEET_ID}/gviz/tq?tqx=out:json`;
+
+// ============================================
+// PREÇOS PADRÃO (FALLBACK)
+// ============================================
+// Estes preços serão usados se a planilha não carregar
+const DEFAULT_PRICES = {
+  jb: { daily: 100, earlyCheckin: 30, lateCheckout: 30 },
+  ar: { daily: 110, earlyCheckin: 30, lateCheckout: 30 }
+};
+
+// Preços atuais (serão atualizados pela planilha)
+let CURRENT_PRICES = JSON.parse(JSON.stringify(DEFAULT_PRICES));
+
+// ============================================
+// FUNÇÃO: CARREGAR PREÇOS DO GOOGLE SHEETS
+// ============================================
+async function loadPricesFromGoogleSheets() {
+  try {
+    const response = await fetch(GOOGLE_SHEET_URL);
+    const text = await response.text();
+    
+    // Google Sheets retorna JSONP, precisamos extrair o JSON
+    const jsonMatch = text.match(/google\.visualization\.Query\.setResponse\((.*)\);/);
+    if (!jsonMatch) {
+      console.warn('Não foi possível carregar preços da planilha. Usando preços padrão.');
+      return false;
+    }
+    
+    const data = JSON.parse(jsonMatch[1]);
+    const rows = data.table.rows;
+    
+    // Processar cada linha da planilha
+    rows.forEach(row => {
+      const cells = row.c;
+      if (!cells || cells.length < 4) return;
+      
+      const casaName = cells[0]?.v?.toString().toLowerCase() || '';
+      const daily = parseFloat(cells[1]?.v) || 0;
+      const earlyCheckin = parseFloat(cells[2]?.v) || 0;
+      const lateCheckout = parseFloat(cells[3]?.v) || 0;
+      
+      // Identificar qual casa é baseado no nome
+      if (casaName.includes('nice') || casaName.includes('149')) {
+        CURRENT_PRICES.jb = { daily, earlyCheckin, lateCheckout };
+      } else if (casaName.includes('feminino') || casaName.includes('freisa')) {
+        CURRENT_PRICES.ar = { daily, earlyCheckin, lateCheckout };
+      }
+    });
+    
+    console.log('✅ Preços carregados com sucesso da planilha!', CURRENT_PRICES);
+    
+    // Atualizar os preços exibidos nas opções extras
+    updateExtraOptionsPrices();
+    
+    return true;
+  } catch (error) {
+    console.error('Erro ao carregar preços:', error);
+    console.warn('Usando preços padrão.');
+    return false;
+  }
+}
+
+// ============================================
+// FUNÇÃO: ATUALIZAR PREÇOS DAS OPÇÕES EXTRAS
+// ============================================
+function updateExtraOptionsPrices() {
+  // Nice Place 149
+  document.getElementById('early-price-jb').textContent = `+ ${formatCurrency(CURRENT_PRICES.jb.earlyCheckin)}`;
+  document.getElementById('late-price-jb').textContent = `+ ${formatCurrency(CURRENT_PRICES.jb.lateCheckout)}`;
+  
+  // Quarto Feminino
+  document.getElementById('early-price-ar').textContent = `+ ${formatCurrency(CURRENT_PRICES.ar.earlyCheckin)}`;
+  document.getElementById('late-price-ar').textContent = `+ ${formatCurrency(CURRENT_PRICES.ar.lateCheckout)}`;
+}
+
+// ============================================
+// CALENDÁRIO E RESERVAS
+// ============================================
+const ICALS = {
+  "jb": "https://www.airbnb.com/calendar/ical/1235001714309661444.ics?s=632c33b556f673f68d16af6e7f24566a&locale=pt",
+  "ar": "https://www.airbnb.com/calendar/ical/36101836.ics?s=00f471f576fe2ec677c93bb55d6ef405&locale=pt"
+};
+const CORS_PROXY = 'https://corsproxy.io/?';
+
+const reservationState = {
+  jb: { checkin: '', checkout: '', guests: 1, earlyCheckin: false, lateCheckout: false },
+  ar: { checkin: '', checkout: '', guests: 1, earlyCheckin: false, lateCheckout: false }
+};
+
+function formatISOdate(d) {
+  let yyyy = d.getFullYear();
+  let mm = String(d.getMonth() + 1).padStart(2, '0');
+  let dd = String(d.getDate()).padStart(2, '0');
+  return `${yyyy}-${mm}-${dd}`;
+}
+
+function formatBRdate(iso) {
+  if (!iso) return "";
+  let [yyyy, mm, dd] = iso.split("-");
+  return `${dd}/${mm}/${yyyy}`;
+}
+
+function formatCurrency(value) {
+  return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
+}
+
+function calculateNights(checkinIso, checkoutIso) {
+  if (!checkinIso || !checkoutIso) return 0;
+  const ci = new Date(checkinIso + 'T00:00:00');
+  const co = new Date(checkoutIso + 'T00:00:00');
+  const diffTime = co - ci;
+  const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+  return diffDays > 0 ? diffDays : 0;
+}
+
+function calculatePrices(casaId) {
+  const state = reservationState[casaId];
+  const prices = CURRENT_PRICES[casaId];
+  const nights = calculateNights(state.checkin, state.checkout);
+  const basePrice = nights * prices.daily;
+  let extrasPrice = 0;
+  if (state.earlyCheckin) extrasPrice += prices.earlyCheckin;
+  if (state.lateCheckout) extrasPrice += prices.lateCheckout;
+  const totalPrice = basePrice + extrasPrice;
+  return { basePrice, extrasPrice, totalPrice };
+}
+
+function updatePriceSummary(casaId) {
+  const { basePrice, extrasPrice, totalPrice } = calculatePrices(casaId);
+  document.getElementById(`base-price-${casaId}`).textContent = formatCurrency(basePrice);
+  document.getElementById(`total-price-${casaId}`).textContent = formatCurrency(totalPrice);
+  const extrasRow = document.getElementById(`extras-row-${casaId}`);
+  if (extrasPrice > 0) {
+    extrasRow.style.display = 'flex';
+    document.getElementById(`extras-price-${casaId}`).textContent = formatCurrency(extrasPrice);
+  } else {
+    extrasRow.style.display = 'none';
+  }
+}
+
+const monthNamesPt = [
+  "Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho",
+  "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"
+];
+
+let calendarContext = null;
+let calendarTargetInput = null;
+let calendarSelectedDate = null;
+let reservedRangesSet = new Set();
+
+async function fetchCalendarReservations(year, month, casaId) {
+  let url = ICALS[casaId];
+  if (!url) return;
+  try {
+    let res = await fetch(CORS_PROXY + encodeURIComponent(url));
+    let icsText = await res.text();
+    reservedRangesSet = new Set();
+    let events = icsText.split('BEGIN:VEVENT');
+    for (let i = 1; i < events.length; i++) {
+      let event = events[i];
+      let startMatch = event.match(/DTSTART[;:].*?:(\d{8})/);
+      let endMatch = event.match(/DTEND[;:].*?:(\d{8})/);
+      if (startMatch && endMatch) {
+        let startStr = startMatch[1];
+        let endStr = endMatch[1];
+        let startDate = `${startStr.slice(0,4)}-${startStr.slice(4,6)}-${startStr.slice(6,8)}`;
+        let endDate = `${endStr.slice(0,4)}-${endStr.slice(4,6)}-${endStr.slice(6,8)}`;
+        let startDt = new Date(startDate + 'T00:00:00');
+        let endDt = new Date(endDate + 'T00:00:00');
+        for (let d = new Date(startDt); d < endDt; d.setDate(d.getDate() + 1)) {
+          reservedRangesSet.add(formatISOdate(d));
+        }
+      }
+    }
+  } catch(e) {
+    console.error("Erro ao carregar disponibilidades:", e);
+  }
+}
+
+function openCustomCalendar(targetInputId, casaId) {
+  calendarContext = casaId;
+  calendarTargetInput = document.getElementById(targetInputId);
+  if (!calendarTargetInput) return;
+  let today = new Date();
+  let showYear = today.getFullYear();
+  let showMonth = today.getMonth();
+  if (calendarTargetInput.dataset.isodate) {
+    let dt = new Date(calendarTargetInput.dataset.isodate + 'T00:00:00');
+    showYear = dt.getFullYear();
+    showMonth = dt.getMonth();
+  }
+  document.getElementById("customCalendarModal").classList.add("active");
+  document.body.style.overflow = "hidden";
+  calendarSelectedDate = calendarTargetInput.dataset.isodate || "";
+  setupCalendar(showYear, showMonth, casaId);
+
+  document.getElementById("calendarPrevMonth").onclick = function() {
+    showMonth -= 1;
+    if (showMonth < 0) { showMonth = 11; showYear -= 1; }
+    setupCalendar(showYear, showMonth, casaId);
+  };
+  document.getElementById("calendarNextMonth").onclick = function() {
+    showMonth += 1;
+    if (showMonth > 11) { showMonth = 0; showYear += 1; }
+    setupCalendar(showYear, showMonth, casaId);
+  };
+}
+
+async function setupCalendar(year, month, casaId) {
+  document.getElementById("calendarMonthText").textContent = monthNamesPt[month] + " " + year;
+  let cInId = casaId === "jb" ? "checkin-jb" : "checkin-ar";
+  document.getElementById("calendarTitle").textContent =
+    calendarTargetInput === document.getElementById(cInId)
+      ? "Selecione o check-in desejado"
+      : "Selecione o check-out desejado";
+  await fetchCalendarReservations(year, month, casaId);
+  let firstDay = new Date(year, month, 1).getDay();
+  let daysInMonth = new Date(year, month + 1, 0).getDate();
+  let grid = [];
+  for (let i = 0; i < firstDay; i++) grid.push({day: null, outside: true});
+  for (let d = 1; d <= daysInMonth; d++) {
+    let dateObj = new Date(year, month, d);
+    let isodate = formatISOdate(dateObj);
+    let reserved = reservedRangesSet.has(isodate);
+    let available = !reserved && dateObj >= new Date();
+    grid.push({
+      day: d,
+      dateStr: isodate,
+      reserved,
+      available,
+      outside: false,
+      selected: (isodate === calendarSelectedDate)
+    });
+  }
+  while (grid.length % 7 !== 0) grid.push({day: null, outside: true});
+  let weekNames = ['Dom','Seg','Ter','Qua','Qui','Sex','Sá'];
+  let gridHtml = '';
+  for (let wn of weekNames) {
+    gridHtml += `<div class="calendar-weekday">${wn}</div>`;
+  }
+  for (let cell of grid) {
+    if (cell.outside) {
+      gridHtml += `<div class="calendar-day outside"></div>`;
+    } else {
+      let classes = "calendar-day";
+      if (cell.reserved) classes += " reserved";
+      else if (cell.available) classes += " available";
+      if (cell.selected) classes += " selected";
+      if (cell.dateStr === formatISOdate(new Date())) classes += " today";
+      gridHtml += `<div class="${classes}" data-datestr="${cell.dateStr}">${cell.day}</div>`;
+    }
+  }
+  document.getElementById("calendarGrid").innerHTML = gridHtml;
+  Array.from(document.querySelectorAll('.calendar-day.available')).forEach(dayEl => {
+    dayEl.onclick = function() {
+      calendarSelectedDate = this.getAttribute('data-datestr');
+      calendarTargetInput.value = formatBRdate(calendarSelectedDate);
+      calendarTargetInput.dataset.isodate = calendarSelectedDate;
+      const inputId = calendarTargetInput.id;
+      if (inputId.includes('checkin')) {
+        reservationState[calendarContext].checkin = calendarSelectedDate;
+      } else {
+        reservationState[calendarContext].checkout = calendarSelectedDate;
+      }
+      updatePriceSummary(calendarContext);
+      closeCustomCalendar();
+    };
+  });
+}
+
+function closeCustomCalendar() {
+  document.getElementById("customCalendarModal").classList.remove("active");
+  document.body.style.overflow = "auto";
+  calendarTargetInput = null;
+  calendarContext = null;
+}
+
+function initializeReservationSystem(casaId) {
+  ["checkin", "checkout"].forEach(type => {
+    const inputId = `${type}-${casaId}`;
+    const input = document.getElementById(inputId);
+    if (!input) return;
+    input.readOnly = true;
+    input.dataset.isodate = "";
+    input.addEventListener("mousedown", function(e) {
+      e.preventDefault();
+      openCustomCalendar(this.id, casaId);
+    });
+    input.addEventListener("focus", function(e) {
+      openCustomCalendar(this.id, casaId);
+    });
+  });
+  const guestsSelect = document.getElementById(`guests-${casaId}`);
+  if (guestsSelect) {
+    guestsSelect.addEventListener('change', function() {
+      reservationState[casaId].guests = parseInt(this.value);
+    });
+  }
+  const earlyCheckinCheckbox = document.getElementById(`early-checkin-${casaId}`);
+  const lateCheckoutCheckbox = document.getElementById(`late-checkout-${casaId}`);
+  if (earlyCheckinCheckbox) {
+    earlyCheckinCheckbox.addEventListener('change', function() {
+      reservationState[casaId].earlyCheckin = this.checked;
+      updatePriceSummary(casaId);
+    });
+  }
+  if (lateCheckoutCheckbox) {
+    lateCheckoutCheckbox.addEventListener('change', function() {
+      reservationState[casaId].lateCheckout = this.checked;
+      updatePriceSummary(casaId);
+    });
+  }
+  const checkBtn = document.getElementById(`checkAvailabilityBtn-${casaId}`);
+  if (checkBtn) {
+    checkBtn.addEventListener('click', function() {
+      handleReservation(casaId);
+    });
+  }
+}
+
+function handleReservation(casaId) {
+  const state = reservationState[casaId];
+  const checkinBR = formatBRdate(state.checkin);
+  const checkoutBR = formatBRdate(state.checkout);
+  const guestsSelect = document.getElementById(`guests-${casaId}`);
+  const guests = guestsSelect.options[guestsSelect.selectedIndex].text;
+  const errorEl = document.getElementById(`reserveError-${casaId}`);
+  errorEl.textContent = "";
+  if (!state.checkin || !state.checkout) {
+    errorEl.textContent = "Por favor, selecione as datas de check-in e checkout.";
+    return;
+  }
+  const ci = new Date(state.checkin + "T00:00:00");
+  const co = new Date(state.checkout + "T00:00:00");
+  if (co <= ci) {
+    errorEl.textContent = "A data de checkout deve ser depois do check-in.";
+    return;
+  }
+  const { basePrice, extrasPrice, totalPrice } = calculatePrices(casaId);
+  const nights = calculateNights(state.checkin, state.checkout);
+  const casaName = casaId === "jb" ? "Nice Place 149" : "Quarto Feminino FreiSa";
+  const prices = CURRENT_PRICES[casaId];
+  
+  let msg = `Olá! Gostaria de solicitar reserva para a ${casaName}.\n\n`;
+  msg += `📅 Check-in: ${checkinBR}\n`;
+  msg += `📅 Check-out: ${checkoutBR}\n`;
+  msg += `🌙 Noites: ${nights}\n`;
+  msg += `👥 Hóspedes: ${guests}\n\n`;
+  msg += `💰 Resumo de valores:\n`;
+  msg += `• Valor base: ${formatCurrency(basePrice)}\n`;
+  if (state.earlyCheckin) {
+    msg += `• Check-in antecipado: ${formatCurrency(prices.earlyCheckin)}\n`;
+  }
+  if (state.lateCheckout) {
+    msg += `• Check-out estendido: ${formatCurrency(prices.lateCheckout)}\n`;
+  }
+  if (extrasPrice > 0) {
+    msg += `\n`;
+  }
+  msg += `💵 Total: ${formatCurrency(totalPrice)}\n\n`;
+  msg += `Obrigado!`;
+  const url = "https://wa.me/5521997305179?text=" + encodeURIComponent(msg);
+  window.open(url, "_blank");
+}
+
+// ============================================
+// INICIALIZAÇÃO
+// ============================================
+window.addEventListener("DOMContentLoaded", async () => {
+  // Carregar preços do Google Sheets
+  await loadPricesFromGoogleSheets();
+  
+  // Inicializar sistemas de reserva
+  initializeReservationSystem("jb");
+  initializeReservationSystem("ar");
+  updatePriceSummary("jb");
+  updatePriceSummary("ar");
+  
+  // Scroll suave para botões
+  const scrollButtons = document.querySelectorAll('.scroll-to-reservation');
+  scrollButtons.forEach(function(btn) {
+    btn.addEventListener('click', function(e) {
+      e.preventDefault();
+      const targetSection = document.querySelector('#contato');
+      if (targetSection) {
+        targetSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  });
+});
+
+document.addEventListener('keydown', function(event) {
+  if (event.key === 'Escape') closeCustomCalendar();
+});
+</script>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="container">
+      <div class="footer-logo">FreiSa Hostel</div>
+      <p class="footer-description">Refúgio exclusivo em Copacabana - RJ<br/>Onde a natureza encontra o conforto</p>
+      <div class="footer-links"><h4>Entre em contato:</h4><p>📱 WhatsApp</p><p>✉️ Email</p></div>
+      <div class="footer-links"><h4>Siga-nos:</h4><p>📷 Instagram</p><p>👍 Facebook</p></div>
+      <div class="footer-copyright"><p>© 2025 FreiSa Hostel. Todos os direitos reservados.</p><p>Desenvolvido com 💚 para amantes da natureza</p></div>
+    </div>
+  </footer>
+
+  <!-- LIGHTBOXS -->
+  <div id="lightbox1" class="lightbox" onclick="closeLightbox(1)">
+    <button class="lightbox-close" onclick="event.stopPropagation(); closeLightbox(1)">×</button>
+    <div class="lightbox-content" onclick="event.stopPropagation()">
+      <button class="lightbox-btn prev" onclick="moveLightboxSlide(1, -1)">‹</button>
+      <img id="lightbox-image1" class="lightbox-image" src="" alt="Imagem em tela cheia" />
+      <button class="lightbox-btn next" onclick="moveLightboxSlide(1, 1)">›</button>
+    </div>
+  </div>
+
+  <div id="lightbox2" class="lightbox" onclick="closeLightbox(2)">
+    <button class="lightbox-close" onclick="event.stopPropagation(); closeLightbox(2)">×</button>
+    <div class="lightbox-content" onclick="event.stopPropagation()">
+      <button class="lightbox-btn prev" onclick="moveLightboxSlide(2, -1)">‹</button>
+      <img id="lightbox-image2" class="lightbox-image" src="" alt="Imagem em tela cheia" />
+      <button class="lightbox-btn next" onclick="moveLightboxSlide(2, 1)">›</button>
+    </div>
+  </div>
+
+  <!-- MODAIS -->
+  <div id="modal1" class="modal">
+    <div class="modal-content">
+      <button class="modal-close" onclick="closeModal('modal1')">×</button>
+      <div class="modal-text">
+        <h3>Quarto Feminino FreiSa 4 – Detalhes</h3>
+        <p>Hospede-se a poucos minutos de caminhada da icônica Praia de Copacabana e esteja conectado a praticamente qualquer ponto turístico do Rio em até 30 minutos. Aqui, localização não é detalhe – é estratégia: você economiza em transporte, reduz deslocamentos e aproveita muito mais a cidade.
+
+         Oferecemos check-in antecipado e guarda de bagagem após o check-out, para que você e seu grupo possam curtir o dia sem preocupações (consulte valores).
+
+         Nosso quarto compartilhado foi pensado para quem busca praticidade sem abrir mão do conforto: ar-condicionado, lockers individuais com chave e um ambiente acolhedor para descansar depois de um dia intenso explorando o Rio.
+
+         O que este espaço oferece
+
+         🎬 Entretenimento
+         TV para relaxar e recarregar as energias.
+
+         ❄️ Climatização
+         Ar-condicionado para noites mais confortáveis.
+
+         🧯 Segurança
+         Extintor de incêndio disponível para sua tranquilidade.
+
+         📶 Internet e trabalho
+         Wi-Fi rápido, ideal para planejar passeios ou trabalhar remotamente.
+
+         🍽️ Cozinha e sala de jantar
+         Cozinha equipada e espaço compartilhado para preparar refeições e socializar.
+
+        🌿 Área ao ar livre
+        Área de jantar externa, perfeita para momentos leves e descontraídos.</p>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal2" class="modal">
+    <div class="modal-content">
+      <button class="modal-close" onclick="closeModal('modal2')">×</button>
+      <div class="modal-text">
+        <h3>Nice Place 14 – Detalhes</h3>
+
+        <p>Simplicidade, conforto e localização estratégica definem esta hospedagem pensada para quem quer relaxar e aproveitar a cidade com tranquilidade. Um espaço acolhedor, funcional e bem equipado para você se sentir em casa desde o primeiro momento.
+
+        🛁 Banheiro completo
+
+        Banheiro confortável com água quente, secador de cabelo e todos os itens essenciais de higiene, incluindo xampu, sabonete, gel de banho e produtos de limpeza.
+
+        🛏️ Quarto e lavanderia
+
+        Ambiente preparado para o descanso, com roupa de cama, local para guardar suas roupas e ferro de passar, garantindo praticidade durante toda a estadia.
+
+        📺 Entretenimento e climatização
+
+        Relaxe com TV e aproveite o ar-condicionado, ideal para os dias mais quentes.
+
+        🔒 Segurança
+
+        Espaço equipado com extintor de incêndio, oferecendo mais tranquilidade durante sua hospedagem.
+
+        🌐 Internet e trabalho
+
+        Wi-Fi rápido, perfeito tanto para lazer quanto para quem precisa trabalhar remotamente.
+
+        🍳 Cozinha compartilhada e área de refeições
+
+        Cozinha completa para preparar suas próprias refeições com total conforto:
+
+        Refrigerador, micro-ondas, fogão e forno
+
+        Cafeteira, chaleira elétrica, torradeira e liquidificador
+
+        Louças, talheres, taças de vinho e utensílios básicos
+
+        Panelas, vasilhas, óleo, sal e pimenta
+
+        🧳 Serviços adicionais
+
+        Oferecemos guarda de bagagem, ideal para quem chega cedo ou precisa aproveitar a cidade até mais tarde no dia do check-out.
+
+        Um espaço simples, funcional e acolhedor, perfeito para quem busca conforto, praticidade e uma excelente localização.</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // FAQ toggle
+    function toggleFaq(el) { el.parentElement.classList.toggle('active'); }
+
+    // Modal controls
+    function openModal(id) { const m = document.getElementById(id); if (m) m.classList.add('active'); }
+    function closeModal(id) { const m = document.getElementById(id); if (m) m.classList.remove('active'); }
+
+    // Utility: extract URL from CSS background-image
+    function extractUrl(bg) {
+      if (!bg) return '';
+      const m = bg.match(/url\((?:'|")?(.*?)(?:'|")?\)/);
+      return m ? m[1] : bg.replace(/(^url\()|(\)$)|["']/g, '');
+    }
+
+    // Carousels initialization
+    (function initCarousels(){
+      window.__carousels = window.__carousels || {};
+      const carouselEls = document.querySelectorAll('.carousel');
+      carouselEls.forEach(function(carouselEl){
+        const idAttr = carouselEl.id || '';
+        const idMatch = idAttr.match(/carousel(\d+)/);
+        if (!idMatch) return;
+        const cid = parseInt(idMatch[1], 10);
+        const slidesEl = carouselEl.querySelector('.carousel-slides');
+        if (!slidesEl) return;
+        const slides = Array.from(slidesEl.children);
+        const images = slides.map(s => {
+          const inline = s.style.backgroundImage;
+          const computed = getComputedStyle(s).backgroundImage;
+          return extractUrl(inline || computed);
+        });
+        const indicatorsEl = document.getElementById('indicators' + cid);
+        let current = 0;
+        function update(){
+          slidesEl.style.transform = 'translateX(' + (-current * 100) + '%)';
+          if (indicatorsEl) {
+            Array.from(indicatorsEl.children).forEach((d,i) => d.classList.toggle('active', i===current));
+          }
+        }
+        if (indicatorsEl) {
+          indicatorsEl.innerHTML = '';
+          images.forEach((_, idx) => {
+            const dot = document.createElement('div');
+            dot.className = 'indicator' + (idx === 0 ? ' active' : '');
+            dot.onclick = function(e){ e.stopPropagation(); current = idx; update(); };
+            indicatorsEl.appendChild(dot);
+          });
+        }
+        window.__carousels[cid] = { slidesEl, slides, images, get current(){ return current; }, set current(v){ current = v; }, update };
+        setInterval(function(){
+          if (!window.__carousels[cid]) return;
+          current = (current + 1) % images.length;
+          update();
+        }, 6000 + cid * 300);
+        update();
+      });
+
+      window.moveSlide = function(carouselId, direction){
+        const c = window.__carousels[carouselId];
+        if (!c) return;
+        const len = c.images.length;
+        let next = (c.current + direction + len) % len;
+        c.current = next;
+        c.update();
+      };
+      window.getCurrentSlide = function(carouselId){
+        const c = window.__carousels[carouselId];
+        if (!c) return '';
+        return c.images[c.current];
+      };
+    })();
+
+    // HERO carousel initialization
+    (function initHeroCarousel(){
+      const slidesEl = document.getElementById('heroSlides');
+      if (!slidesEl) return;
+      const slides = Array.from(slidesEl.children);
+      const indicatorsEl = document.getElementById('heroIndicators');
+      const prevBtn = document.getElementById('heroPrev');
+      const nextBtn = document.getElementById('heroNext');
+      let current = 0;
+      function update(){
+        slidesEl.style.transform = 'translateX(' + (-current * 100) + '%)';
+        if (indicatorsEl) {
+          Array.from(indicatorsEl.children).forEach((d,i) => d.classList.toggle('active', i===current));
+        }
+      }
+      if (indicatorsEl) {
+        indicatorsEl.innerHTML = '';
+        slides.forEach((_, idx) => {
+          const dot = document.createElement('div');
+          dot.className = 'indicator' + (idx === 0 ? ' active' : '');
+          dot.onclick = function(e){ e.stopPropagation(); current = idx; update(); };
+          indicatorsEl.appendChild(dot);
+        });
+      }
+      if (prevBtn) prevBtn.addEventListener('click', function(e){ e.stopPropagation(); current = (current - 1 + slides.length) % slides.length; update(); });
+      if (nextBtn) nextBtn.addEventListener('click', function(e){ e.stopPropagation(); current = (current + 1) % slides.length; update(); });
+
+      let timer = setInterval(function(){
+        current = (current + 1) % slides.length;
+        update();
+      }, 5000);
+
+      const heroSection = document.querySelector('.hero');
+      if (heroSection) {
+        heroSection.addEventListener('mouseenter', function(){ clearInterval(timer); });
+        heroSection.addEventListener('mouseleave', function(){ timer = setInterval(function(){ current = (current + 1) % slides.length; update(); }, 5000); });
+        heroSection.addEventListener('focusin', function(){ clearInterval(timer); });
+        heroSection.addEventListener('focusout', function(){ timer = setInterval(function(){ current = (current + 1) % slides.length; update(); }, 5000); });
+      }
+
+      update();
+    })();
+
+    // Lightbox controls
+    window.__lightboxIndex = window.__lightboxIndex || {};
+    function openLightbox(id, imgSrc){
+      const lb = document.getElementById('lightbox' + id);
+      const imgEl = document.getElementById('lightbox-image' + id);
+      const carousel = window.__carousels && window.__carousels[id];
+      const source = imgSrc || (carousel ? carousel.images[carousel.current] : '');
+      if (imgEl) imgEl.src = source || '';
+      if (lb) lb.classList.add('active');
+      if (carousel) window.__lightboxIndex[id] = carousel.current || 0;
+    }
+    function closeLightbox(id){
+      const lb = document.getElementById('lightbox' + id);
+      if (lb) lb.classList.remove('active');
+    }
+    function moveLightboxSlide(id, direction){
+      const carousel = window.__carousels && window.__carousels[id];
+      if (!carousel) return;
+      let idx = window.__lightboxIndex[id] ?? carousel.current;
+      const len = carousel.images.length;
+      idx = (idx + direction + len) % len;
+      window.__lightboxIndex[id] = idx;
+      const imgEl = document.getElementById('lightbox-image' + id);
+      if (imgEl) imgEl.src = carousel.images[idx];
+      carousel.current = idx;
+      carousel.update();
+    }
+
+    document.addEventListener('click', function(e){
+      if (e.target && e.target.matches('.carousel-btn')) e.stopPropagation();
+    });
+  </script>
+</body>
+</html></div><div class="highlight-text"><h3>Quarto compartilhado</h3><p>Dormitórios coletivos, confortáveis e seguros, ideais para quem busca economia e convivência.</p></div></div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="about-space">
+            <h3>🏡 Sobre este Quarto</h3>
+            <p class="about-preview">Hospede-se a poucos minutos de caminhada da icônica Praia de Copacabana e esteja conectado a praticamente qualquer ponto turístico do Rio em até 30 minutos. Aqui, localização não é detalhe – é estratégia...</p>
+            <button class="show-more-btn" onclick="openModal('modal1')">Mostrar mais</button>
+          </div>
+
+          <div class="cta-btn-wrapper">
+            <a href="#contato" class="btn btn-blue scroll-to-reservation">Conferir disponibilidade</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- POUSADA 2 -->
+      <div class="house-card">
+        <div class="house-name">Nice Place 149</div>
+
+        <div class="carousel" id="carousel2" onclick="openLightbox(2)">
+          <div class="carousel-slides" id="slides2">
+            <div class="carousel-slide" style="background-image: url('https://i.imgur.com/OddkKoI.jpeg');"></div>
+            <div class="carousel-slide" style="background-image: url('https://i.imgur.com/W9koWkI.jpeg');"></div>
+            <div class="carousel-slide" style="background-image: url('https://i.imgur.com/yEaKK3Q.jpeg');"></div>
+            <div class="carousel-slide" style="background-image: url('https://i.imgur.com/HUd2mEN.jpeg');"></div>
+          </div>
+          <button class="carousel-btn prev" onclick="event.stopPropagation(); moveSlide(2, -1)">‹</button>
+          <button class="carousel-btn next" onclick="event.stopPropagation(); moveSlide(2, 1)">›</button>
+          <div class="carousel-indicators" id="indicators2"></div>
+        </div>
+
+        <div class="house-info">
+          <p class="house-location">Quarto em Rio de Janeiro, Brasil</p>
+          <p class="house-specs">14 camas · 2 banheiros compartilhados</p>
+
+          <div class="divider"></div>
+
+          <div class="highlights">
+            <div class="highlight-item"><div class="highlight-icon">🚿</div><div class="highlight-text"><h3>Banheiro compartilhado</h3><p>Banheiro de uso coletivo, sempre limpo e organizado, disponível para todos os hóspedes.</p></div></div>
+            <div class="highlight-item"><div class="highlight-icon">🛋️</div><div class="highlight-text"><h3>Áreas compartilhadas</h3><p>Espaços compartilhados, com área para circulação e convivência.</p></div></div>
+            <div class="highlight-item"><div class="highlight-icon">🛏️
